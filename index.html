@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>መንፈሳዊ ማዕድ | G-Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e67e22;
+            --bg: #050a1b;
+            --card: #1c2732;
+            --text: #f1f1f1;
+            --muted: #9ca3af;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        /* Side Menu */
+        .side-menu { position: fixed; left: -280px; top: 0; width: 260px; height: 100%; background: var(--card); z-index: 2000; transition: 0.3s; box-shadow: 5px 0 15px rgba(0,0,0,0.5); }
+        .side-menu.active { left: 0; }
+        .menu-header { background: var(--primary); padding: 30px 20px; font-weight: bold; font-size: 20px; color: white; }
+        .menu-item { padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; z-index: 1500; }
+        .overlay.active { display: block; }
+
+        /* Header & Search */
+        header { background: var(--card); padding: 10px 15px; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid var(--primary); }
+        .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .search-box { background: rgba(255,255,255,0.1); border-radius: 8px; display: flex; align-items: center; padding: 5px 12px; }
+        .search-box input { background: none; border: none; color: white; width: 100%; outline: none; padding: 8px; font-size: 16px; }
+
+        /* Content Areas */
+        .container { padding: 15px; max-width: 800px; margin: auto; min-height: 80vh; }
+        .section-title { font-size: 20px; border-left: 4px solid var(--primary); padding-left: 10px; margin: 20px 0; }
+
+        /* Grid for Books */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .item-card { background: var(--card); border-radius: 12px; padding: 15px; text-align: center; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
+        .btn-action { background: var(--primary); color: white; border: none; padding: 10px; border-radius: 5px; width: 100%; cursor: pointer; font-weight: bold; text-decoration: none; display: block; margin-top: 10px; }
+
+        /* Singers & Songs List */
+        .list-item { background: var(--card); padding: 15px; border-radius: 10px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+        .singer-songs { background: rgba(0,0,0,0.3); border-radius: 10px; padding: 10px; margin-bottom: 15px; border: 1px dashed var(--primary); }
+        .song-row { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+
+        /* Advice Section */
+        .advice-card { background: #fdfcf0; color: #2c3e50; padding: 20px; border-radius: 15px; border-left: 8px solid var(--primary); margin-bottom: 20px; position: relative; }
+        .advice-author { display: block; margin-top: 10px; font-weight: bold; color: var(--primary); text-align: right; }
+
+        .hidden { display: none; }
+        .nav-tabs { display: flex; background: var(--bg); position: sticky; top: 105px; z-index: 900; border-bottom: 1px solid var(--card); }
+        .tab { flex: 1; text-align: center; padding: 12px; cursor: pointer; font-weight: bold; color: var(--muted); }
+        .tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+
+<!-- Sidebar Menu -->
+<div class="side-menu" id="sideMenu">
+    <div class="menu-header"><i class="fa-solid fa-hands-praying"></i> መንፈሳዊ ማዕድ</div>
+    <div class="menu-item" onclick="showTab('books')"><i class="fa-solid fa-book"></i> መጻሕፍት</div>
+    <div class="menu-item" onclick="showTab('songs')"><i class="fa-solid fa-music"></i> ዝማሬዎች</div>
+    <div class="menu-item" onclick="showTab('advice')"><i class="fa-solid fa-cross"></i> ምክረ አበው</div>
+</div>
+
+<header>
+    <div class="header-top">
+        <i class="fa-solid fa-bars" onclick="openMenu()" style="font-size: 24px; cursor: pointer;"></i>
+        <div style="font-weight: bold; font-size: 20px; color: var(--primary);">መንፈሳዊ ማዕድ</div>
+        <i class="fa-solid fa-bell" style="font-size: 20px;"></i>
+    </div>
+    <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass" style="color: var(--muted); margin-right: 10px;"></i>
+        <input type="text" id="searchInput" placeholder="መጽሐፍ ወይም ዘማሪ ፈልግ..." onkeyup="search()">
+    </div>
+</header>
+
+<div class="nav-tabs">
+    <div class="tab active" id="t-books" onclick="showTab('books')">መጻሕፍት</div>
+    <div class="tab" id="t-songs" onclick="showTab('songs')">ዝማሬዎች</div>
+    <div class="tab" id="t-advice" onclick="showTab('advice')">ምክር</div>
+</div>
+
+<div class="container">
+
+    <!-- Section: Books -->
+    <div id="books-page" class="page-content">
+        <h2 class="section-title">መንፈሳዊ መጻሕፍት</h2>
+        <div class="grid">
+            <div class="item-card" data-name="መንፈሳዊ ወግ"><h3>መንፈሳዊ ወግ</h3> <a href="book/menifsawi wege.pdf" class="btn-action">አንብብ (PDF)</a></div>
+            <div class="item-card" data-name="ሃይማኖተ አበው"><h3>ሃይማኖተ አበው</h3> <a href="book/lemuslim mels.pdf" class="btn-action">አንብብ (PDF)</a></div>
+            <div class="item-card" data-name="ኦርቶዶክስ መልስ አላት"><h3>ኦርቶዶክስ መልስ አላት</h3><a href="book/orto.pdf" class="btn-action">አንብብ (PDF)</a></div>
+            <div class="item-card" data-name="ፍኖተ_ስብከት"><h3>ፍኖተ_ስብከት</h3><a href="book/fnot.pdf" class="btn-action">አንብብ (PDF)</a></div>
+        </div>
+    </div>
+
+    <!-- Section: Songs -->
+    <div id="songs-page" class="page-content hidden">
+        <h2 class="section-title">ዝማሬዎች</h2>
+        <div id="singersContainer">
+            <!-- JavaScript loads singers here -->
+        </div>
+    </div>
+
+    <!-- Section: Advice -->
+    <div id="advice-page" class="page-content hidden">
+        <h2 class="section-title">ምክረ አበው</h2>
+        <div class="advice-card">
+            <p>"ጸሎት ማለት ከእግዚአብሔር ጋር መነጋገር ነው። በጸሎት ጊዜ ልብህ ከሰማይ ጋር ይገናኛል"</p>
+            <span class="advice-author">- ቅዱስ አቡነ ሺኖዳ</span>
+        </div>
+        <div class="advice-card">
+            <p>"ትሕትና የጽድቅ ሁሉ መሠረት ናት።"</p>
+            <span class="advice-author">- ቅዱስ አባ አንጦንስ</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const singers = [
+        { name: "ምርትነሽ ጥላሁን", file: "song/aaa.mp3" },
+        { name: "ዲ/ን አቤል መክብብ", file: "song/aaa.mp3" },
+        { name: "ይልማ ሀይሉ", file: "song/aaa.mp3" },
+        { name: "ቴዎድሮስ ዮሴፍ", file: "song/aaa.mp3" },
+        { name: "ፋንቱ ወልዴ", file: "song/aaa.mp3" },
+        { name: "ቀሳሚ ጸጋ", file: "song/aaa.mp3" }
+    ];
+
+    function loadSingers() {
+        const container = document.getElementById('singersContainer');
+        if(!container) return;
+        container.innerHTML = '';
+        
+        singers.forEach((singer, index) => {
+            let div = document.createElement('div');
+            div.className = 'singer-item-wrapper';
+            div.innerHTML = `
+                <div class="list-item" onclick="toggleSongs(${index})" data-name="${singer.name}">
+                    <span><i class="fa-solid fa-user-music" style="color:var(--primary); margin-right:10px;"></i> ${singer.name}</span>
+                    <i class="fa-solid fa-chevron-down" id="icon-${index}"></i>
+                </div>
+                <div id="songs-${index}" class="singer-songs hidden">
+                    <div class="song-row">
+                        <span>ዝማሬ 1 (ሙከራ)</span>
+                        <i class="fa-solid fa-circle-play" style="color:var(--primary); cursor:pointer; font-size:24px;" onclick="playAudio('${singer.file}')"></i>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    let currentAudio = null;
+    function playAudio(file) {
+        if(currentAudio) {
+            currentAudio.pause();
+        }
+        currentAudio = new Audio(file);
+        currentAudio.play().catch(e => alert("ፋይሉ አልተገኘም ወይም ሊከፈት አልቻለም"));
+    }
+
+    function toggleSongs(index) {
+        let el = document.getElementById(`songs-${index}`);
+        let icon = document.getElementById(`icon-${index}`);
+        if(el) el.classList.toggle('hidden');
+        if(icon) icon.classList.toggle('fa-rotate-180');
+    }
+
+    function showTab(id) {
+        document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        
+        const targetPage = document.getElementById(id + '-page');
+        const targetTab = document.getElementById('t-' + id);
+        
+        if(targetPage) targetPage.classList.remove('hidden');
+        if(targetTab) targetTab.classList.add('active');
+        
+        window.scrollTo(0,0);
+        closeMenu();
+    }
+
+    function openMenu() { 
+        document.getElementById('sideMenu').classList.add('active'); 
+        document.getElementById('overlay').classList.add('active'); 
+    }
+    
+    function closeMenu() { 
+        document.getElementById('sideMenu').classList.remove('active'); 
+        document.getElementById('overlay').classList.remove('active'); 
+    }
+
+    function search() {
+        let input = document.getElementById('searchInput').value.toLowerCase();
+        
+        // መጻሕፍትን ፈልግ
+        let books = document.querySelectorAll('.item-card');
+        books.forEach(book => {
+            let name = book.getAttribute('data-name').toLowerCase();
+            book.style.display = name.includes(input) ? "block" : "none";
+        });
+
+        // ዘማሪዎችን ፈልግ
+        let singerWrappers = document.querySelectorAll('.singer-item-wrapper');
+        singerWrappers.forEach(wrapper => {
+            let name = wrapper.querySelector('.list-item').getAttribute('data-name').toLowerCase();
+            wrapper.style.display = name.includes(input) ? "block" : "none";
+        });
+    }
+
+    // ገጹ ሲከፈት እንዲጀምር
+    window.onload = loadSingers;
+</script>
+
+</body>
+</html>
